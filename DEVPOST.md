@@ -15,9 +15,9 @@ The included C probe uses `slog2_register()` and `slog2f()` to record absolute m
 | 0:00–0:12 | Open Deadline Lens in a Windows browser. Introduce the two intervals it measures. |
 | 0:12–0:32 | Load the synthetic demo. Point to 8 misses out of 48 cycles against an 8 ms budget. Keep the synthetic label visible. |
 | 0:32–0:55 | Turn on **Misses only**. Compare cycle 9, where work exceeds the budget, with cycle 16, where work starts after the deadline. |
-| 0:55–1:30 | After verifying the native build, record the probe on a QNX 8.0 guest, export its `slog2info` output, and import that file into the Windows dashboard. Show the actual results from that run. |
+| 0:55–1:30 | Run the probe on a QNX 8.0 guest. Export its `slog2info` output and import that file into the Windows dashboard. Show the results from that run. |
 | 1:30–1:45 | Export the filtered CSV and show the repository's build and run instructions. |
 
 ## Submission status
 
-This is a local project draft with a synthetic demo. The probe still needs a licensed QNX SDP 8.0 build and a target smoke test. The official entry requires a public, open-source repository URL on GitHub, GitLab, or Bitbucket, and a public YouTube video under three minutes showing the project in use. The deadline is December 15, 2026 at 11:00 a.m. Pacific. [Devpost requirements and rules](https://qnx.devpost.com/rules)
+The submitted demo uses a synthetic capture. A later verification compiled the probe with QNX SDP 8.0 and ran it in a QNX OS 8.0.0 x86-64 QEMU guest. The native `slog2info` export contained 48 cycles and Deadline Lens identified eight misses. [Devpost requirements and rules](https://qnx.devpost.com/rules)

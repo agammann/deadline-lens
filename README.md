@@ -34,10 +34,10 @@ Transfer `native/deadline-lens` to the QNX guest. From its directory on the gues
 ```sh
 chmod +x deadline-lens
 ./deadline-lens --demo
-slog2info -f -b deadline-lens -e 42 > deadline-lens.log
+slog2info -f -b deadline_lens -e 42 > deadline-lens.log
 ```
 
-Copy `deadline-lens.log` to the host and import it. The filter captures any retained probe runs. To export a single retained process, use `slog2info -f -l deadline-lens.PID`, substituting the probe's PID. The logging service must be running. It retains exited processes' buffers until they are reclaimed, so export promptly or stream with `slog2info -W -f -b deadline-lens -e 42` in a second terminal during the run. [slog2info](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/slog2info.html) · [slogger2](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/slogger2.html)
+Copy `deadline-lens.log` to the host and import it. On the tested QNX 8.0 image the `deadline-lens` executable's buffer set appears as `deadline_lens`. The filter captures retained probe runs, which the dashboard can select by process and run. Keep `slogger2` running and export promptly before the exited process's buffers are reclaimed. You can also stream new events with `slog2info -W -f -b deadline_lens -e 42` in a second terminal during the run. [slog2info](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/slog2info.html) · [slogger2](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/slogger2.html)
 
 The probe schedules 48 cycles by default, with a 25 ms period and an 8 ms deadline. `--demo` injects delayed starts and longer simulated work. Each event emits absolute nanoseconds from `CLOCK_MONOTONIC` in this field order.
 
@@ -47,6 +47,8 @@ DL1 cycle=1 release_ns=91000000000 start_ns=91000193000 finish_ns=91003244000 de
 
 ## Verify locally
 
-From the project directory, run `node --test`. The tests cover the synthetic fixture, timing calculations, and QNX text log parsing. The native binary still needs a build and smoke test with a licensed QNX SDP 8.0 and target image.
+From the project directory, run `node --test`. The tests cover the synthetic fixture, timing calculations, and QNX text log parsing.
+
+The probe was built with QNX SDP 8.0 and ran successfully in a QNX OS 8.0.0 x86-64 QEMU guest. In that `--demo` run, the command above exported 48 cycles. Deadline Lens found eight misses against the 8 ms deadline, split evenly between long execution and late starts. Import the [native `slog2info` capture](samples/qnx-8-guest-slog2info.txt) to inspect that run in the dashboard.
 
 See [DEVPOST.md](DEVPOST.md) for the category and demo outline. See [LICENSE](LICENSE) for the MIT license.
