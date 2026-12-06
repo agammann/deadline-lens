@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Deadline Lens</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="analysis.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">〽</span>Deadline Lens</div>
+      <div class="platform">QNX 8.0 <span aria-hidden="true">/</span> SLOG2 CAPTURES</div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Deadline analysis</h1>
+        <p>See when a real-time cycle starts, finishes, and misses its deadline.</p>
+      </div>
+      <div class="intro-actions">
+        <button id="load-demo" class="button button-outline" type="button">Load demo</button>
+        <button id="open-import" class="button button-primary" type="button">Import capture</button>
+      </div>
+    </section>
+
+    <section class="source surface" aria-label="Capture source">
+      <div class="source-main">
+        <strong id="source-name">Synthetic demo</strong>
+        <label class="run-label" for="run-select">Run</label>
+        <select id="run-select" aria-label="Capture run"></select>
+      </div>
+      <button id="export" type="button" class="link-button">Export CSV</button>
+    </section>
+    <p id="announcement" class="sr-only" role="status"></p>
+    <details id="capture-notes" class="capture-notes surface" hidden>
+      <summary id="capture-summary"></summary>
+      <ul id="capture-messages"></ul>
+    </details>
+
+    <dl class="stats surface" aria-label="Run summary">
+      <div><dt>Cycles</dt><dd id="stat-count">–</dd></div>
+      <div><dt>Deadline misses</dt><dd><span id="stat-misses">–</span><small id="stat-rate"></small></dd></div>
+      <div><dt>P95 response</dt><dd id="stat-p95">–</dd></div>
+      <div><dt>Worst slack</dt><dd id="stat-slack">–</dd></div>
+    </dl>
+
+    <div class="analysis-grid">
+      <section class="chart-panel surface" aria-labelledby="chart-heading">
+        <div class="section-head">
+          <h2 id="chart-heading">Cycle timing</h2>
+          <div class="segmented" role="group" aria-label="Filter cycles">
+            <button id="all-cycles" type="button" aria-pressed="true">All cycles</button>
+            <button id="misses-only" type="button" aria-pressed="false">Misses only</button>
+          </div>
+        </div>
+        <div id="chart"></div>
+        <p class="axis-title">Cycle number</p>
+        <ul class="legend" aria-label="Chart legend">
+          <li><i class="legend-wake"></i>Wake delay</li>
+          <li><i class="legend-run"></i>Execution</li>
+          <li><i class="legend-deadline"></i><span id="deadline-label">Deadline</span></li>
+          <li><i class="legend-miss"></i>Time over deadline</li>
+        </ul>
+        <div class="pager">
+          <span id="page-range"></span>
+          <div class="page-buttons" aria-label="Chart pages">
+            <button id="previous-page" type="button">‹ Prev</button>
+            <span id="page-current"></span>
+            <button id="next-page" type="button">Next ›</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="inspector surface" aria-labelledby="inspector-heading">
+        <h2 id="inspector-heading">Cycle inspector</h2>
+        <div id="inspector-content"></div>
+      </section>
+    </div>
+
+    <section class="details surface" aria-labelledby="details-heading">
+      <h2 id="details-heading">Cycle details</h2>
+      <div class="table-scroll" tabindex="0" aria-label="Scrollable cycle details">
+        <table>
+          <thead><tr><th scope="col">Cycle</th><th scope="col">Wake delay</th><th scope="col">Execution</th><th scope="col">Response</th><th scope="col">Slack</th><th scope="col">Status</th></tr></thead>
+          <tbody id="cycle-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="import-dialog" aria-labelledby="import-heading">
+    <form id="import-form">
+      <div class="section-head">
+        <h2 id="import-heading">Import capture</h2>
+        <button id="close-import" class="icon-button" type="button" aria-label="Close import">×</button>
+      </div>
+      <p>Open a QNX <code>slog2info</code> text export or paste the <code>DL1</code> records below. Files are read in this browser.</p>
+      <label class="file-label" for="capture-file">Capture file</label>
+      <input id="capture-file" type="file" accept=".txt,.log,.out,text/plain">
+      <label for="capture-text">Capture text</label>
+      <textarea id="capture-text" rows="7" placeholder="Paste your slog2info output" spellcheck="false"></textarea>
+      <p id="import-error" class="import-error" role="alert" hidden></p>
+      <button type="submit" class="button button-primary">Analyze capture</button>
+    </form>
+  </dialog>
+  <noscript><p class="shell">Enable JavaScript to analyze a capture.</p></noscript>
+</body>
+</html>
