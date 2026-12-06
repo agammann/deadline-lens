@@ -2,6 +2,8 @@
 
 Deadline Lens is an offline browser tool for triaging deadline misses in instrumented QNX 8.0 tasks. It reads `slog2info` captures and shows how much of each cycle elapsed before work started and how much elapsed during work. The optional [C probe](native/probe.c) writes the required `DL1` events through QNX's native `libslog2` API.
 
+The demo runs the native probe in a QNX 8.0 guest, then shows capture import, deadline-miss inspection, and CSV export. [Watch the QNX 8.0 demo on YouTube (1:18)](https://www.youtube.com/watch?v=O_-FMdr04vo).
+
 ## Run the dashboard
 
 1. Open `index.html` in a current browser on Windows. The dashboard runs locally without a server or packages.
