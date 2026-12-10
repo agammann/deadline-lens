@@ -1,4 +1,4 @@
-# Deadline Lens · Devpost draft
+# Deadline Lens · Devpost submission
 
 **Category** — Developer Tooling & Host Tools
 
@@ -8,16 +8,18 @@ A deadline miss tells you when a cycle finished late. Deadline Lens shows how th
 
 The included C probe uses `slog2_register()` and `slog2f()` to record absolute monotonic timestamps for each cycle. Its demo mode injects both work overruns and late starts so those patterns are easy to compare. The host parser recognizes QNX buffer set, PID, and buffer columns and keeps each stream's runs distinct. The [README](README.md) links the native source, QNX SDP 8.0 build instructions, and x86-64 QEMU capture workflow.
 
-## Demo recording outline · 1 minute 45 seconds
+## Windows demo · 44 seconds
+
+The [submitted YouTube demo](https://www.youtube.com/watch?v=hBDFp7wloaE) shows the Windows dashboard importing the [native `slog2info` capture](samples/qnx-8-guest-slog2info.txt). The C probe was built with QNX SDP 8.0 and generated the capture in `--demo` mode in an x86-64 QEMU guest running QNX OS 8.0.0. The run contains 48 cycles and eight misses against an 8 ms deadline: four long executions and four late starts.
 
 | Time | Show |
 | --- | --- |
-| 0:00–0:12 | Open Deadline Lens in a Windows browser. Introduce the two intervals it measures. |
-| 0:12–0:32 | Load the synthetic demo. Point to 8 misses out of 48 cycles against an 8 ms budget. Keep the synthetic label visible. |
-| 0:32–0:55 | Turn on **Misses only**. Compare cycle 9, where work exceeds the budget, with cycle 16, where work starts after the deadline. |
-| 0:55–1:30 | Run the probe on a QNX 8.0 guest. Export its `slog2info` output and import that file into the Windows dashboard. Show the results from that run. |
-| 1:30–1:45 | Export the filtered CSV and show the repository's build and run instructions. |
+| 0:00–0:04 | Introduce Deadline Lens in a Windows browser. |
+| 0:04–0:16 | Import `qnx-8-guest-slog2info.txt` and show the native run summary. |
+| 0:16–0:25 | Select **Misses only** and inspect cycle 9. It starts 0.79 ms after release and takes 16.01 ms to execute. |
+| 0:25–0:36 | Inspect cycle 16. It starts 10.45 ms after release, already past the deadline, and executes in 4.14 ms. |
+| 0:36–0:44 | Download the eight filtered misses with **Export CSV**. The export preserves the original nanosecond timestamps and calculated timings. |
 
-## Submission status
+## Submission
 
-The submitted demo uses a synthetic capture. A later verification compiled the probe with QNX SDP 8.0 and ran it in a QNX OS 8.0.0 x86-64 QEMU guest. The native `slog2info` export contained 48 cycles and Deadline Lens identified eight misses. [Devpost requirements and rules](https://qnx.devpost.com/rules)
+[Devpost entry](https://devpost.com/software/deadline-lens-5woxu0) · [QNX Global Hackathon rules](https://qnx.devpost.com/rules)
