@@ -6,6 +6,8 @@ The [44-second Windows demo](https://www.youtube.com/watch?v=hBDFp7wloaE) shows 
 
 ## Run the dashboard
 
+[Download the source ZIP](https://github.com/agammann/deadline-lens/archive/refs/heads/main.zip) and extract the whole folder so the scripts, styles and samples stay together. If you already have a checkout, use it directly.
+
 1. Open `index.html` in a current browser on Windows. The dashboard runs locally without a server or packages.
 2. Choose **Load demo** or import [the synthetic sample](samples/demo-slog2info.txt). Expect 48 cycles and 8 misses on an 8 ms budget. Cycle 9 spends most of its response time in work. Cycle 16 spends most of its response time waiting to start.
 3. Select **Misses only** and inspect a cycle. **Export CSV** saves the selected run with the current filter applied.
