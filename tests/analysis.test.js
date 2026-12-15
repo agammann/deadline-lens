@@ -115,6 +115,12 @@ test('empty input yields no runs and empty summaries expose unavailable measurem
   });
 });
 
+test('the bundled comparison explains why P95 can rise with the same miss count', () => {
+  const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
+  const comparison = html.split(/<\/?details\b/).find(section => section.includes('Bundled capture timings'));
+  assert.match(comparison, /finish even later.*P95 response time can rise.*miss count stays the same/);
+});
+
 test('comparison rows match the bundled captures in column order', () => {
   const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
   const runs = ['demo', 'qnx-8-guest'].map(name =>

@@ -31,6 +31,7 @@
     <details class="capture-notes surface">
       <summary>Compare the synthetic demo and saved QNX capture</summary>
       <p>Both bundled runs missed 8 of 48 deadlines with an 8 ms budget. The demo uses simulated timings. The native probe ran in an x86-64 QEMU guest.</p>
+      <p>If late cycles finish even later, P95 response time can rise while the miss count stays the same.</p>
       <div class="table-scroll" tabindex="0">
         <table aria-label="Bundled capture timings">
           <thead><tr>
