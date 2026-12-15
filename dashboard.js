@@ -1,6 +1,8 @@
 'use strict';
 
 const { parseLog, summarize, sampleLog } = globalThis.DeadlineLens;
+const demoCapture = parseLog(sampleLog);
+const demoUrl = URL.createObjectURL(new Blob([sampleLog], { type: 'text/plain;charset=utf-8' }));
 const byId = (id) => document.getElementById(id);
 const integer = new Intl.NumberFormat('en-US');
 const milliseconds = new Intl.NumberFormat('en-US', {
@@ -264,6 +266,13 @@ function renderInspector() {
   const [title, explanation] = inspectorDescription(cycle);
   const diagnosis = element('div', 'diagnosis');
   diagnosis.append(element('strong', '', title), element('p', '', explanation));
+  if (state.capture === demoCapture) {
+    const link = element('a', 'link-button', 'Raw demo log (new tab)');
+    link.href = demoUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    diagnosis.append(link, ' · line ' + cycle.line);
+  }
   content.replaceChildren(element('h3', '', 'Cycle ' + integer.format(cycle.cycle)), status(cycle), metrics, diagnosis);
 }
 
@@ -325,7 +334,7 @@ function importError(message) {
   notice.hidden = false;
 }
 
-byId('load-demo').addEventListener('click', () => loadCapture(parseLog(sampleLog), 'Synthetic demo'));
+byId('load-demo').addEventListener('click', () => loadCapture(demoCapture, 'Synthetic demo'));
 byId('open-import').addEventListener('click', () => {
   importForm.reset();
   byId('import-error').hidden = true;
@@ -387,4 +396,4 @@ narrow.addEventListener('change', () => {
   renderView();
 });
 
-loadCapture(parseLog(sampleLog), 'Synthetic demo');
+loadCapture(demoCapture, 'Synthetic demo');
