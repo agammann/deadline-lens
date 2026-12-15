@@ -114,3 +114,13 @@ test('empty input yields no runs and empty summaries expose unavailable measurem
     worstSlackMs: null, maxWakeMs: null, maxRunMs: null,
   });
 });
+
+test('comparison rows match the bundled captures in column order', () => {
+  const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
+  const runs = ['demo', 'qnx-8-guest'].map(name =>
+    parseLog(readFileSync(join(__dirname, '../samples', name + '-slog2info.txt'), 'utf8')).runs[0]);
+  for (const [cycle, field] of [[9, 'runMs'], [16, 'wakeMs']]) {
+    const cells = runs.map(run => run.cycles.find(c => c.cycle === cycle)[field].toFixed(3));
+    assert.ok(html.includes(cells.map(ms => `<td>${ms} ms</td>`).join('')));
+  }
+});

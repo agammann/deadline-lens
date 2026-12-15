@@ -28,6 +28,24 @@
       </div>
     </section>
 
+    <details class="capture-notes surface">
+      <summary>Compare the synthetic demo and saved QNX capture</summary>
+      <p>Both bundled runs missed 8 of 48 deadlines with an 8 ms budget. The demo uses simulated timings. The native probe ran in an x86-64 QEMU guest.</p>
+      <div class="table-scroll" tabindex="0">
+        <table aria-label="Bundled capture timings">
+          <thead><tr>
+            <th>Measurement</th>
+            <th><a href="samples/demo-slog2info.txt">Synthetic demo</a></th>
+            <th><a href="samples/qnx-8-guest-slog2info.txt">QNX 8 native probe</a></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row">Cycle 9 execution</th><td>15.159 ms</td><td>16.011 ms</td></tr>
+            <tr><th scope="row">Cycle 16 wait before start</th><td>10.308 ms</td><td>10.446 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
     <section class="source surface" aria-label="Capture source">
       <div class="source-main">
         <strong id="source-name">Synthetic demo</strong>
