@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Deadline Lens</title>
+  <style>:root {
+  color-scheme: light;
+  --page: #f1f3f6;
+  --surface: #fff;
+  --ink: #111b33;
+  --soft: #505b71;
+  --border: #c8d0df;
+  --rule: #e1e5ed;
+  --primary: #0754ef;
+  --wake: #2380ef;
+  --run: #a27af5;
+  --over: #f27778;
+  --deadline: #bf7400;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  font: 16px/1.5 "Inter", "Segoe UI", system-ui, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input, textarea { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shell { width: min(1448px, calc(100% - 56px)); margin-inline: auto; }
+.masthead { background: #101a31; color: #f7f9ff; }
+.masthead-inner { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 14px; font-size: 29px; font-weight: 650; letter-spacing: -.028em; white-space: nowrap; }
+.brand-icon { width: 42px; height: 42px; border-radius: 50%; background: #0865f5; display: grid; place-items: center; font-size: 0; }
+.brand-icon::before { content: ""; width: 31px; height: 23px; background: #fff; clip-path: polygon(0 47%, 22% 47%, 35% 10%, 43% 10%, 55% 75%, 68% 46%, 100% 46%, 100% 55%, 73% 55%, 57% 93%, 49% 93%, 38% 30%, 28% 56%, 0 56%); }
+.platform { font-size: 15px; font-weight: 640; white-space: nowrap; }
+.platform span { color: #aebbd1; margin-inline: 10px; }
+main { padding-block: 17px 24px; }
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2rem, 3.25vw, 3rem); line-height: 1.13; letter-spacing: -.039em; font-weight: 740; }
+.intro p { margin-top: 4px; color: var(--soft); font-size: clamp(.95rem, 1.35vw, 1.16rem); }
+.intro-actions { display: flex; gap: 12px; flex-shrink: 0; }
+.button { min-height: 44px; padding: 8px 22px; border: 1px solid var(--primary); border-radius: 9px; font-weight: 650; white-space: nowrap; }
+.button-outline { color: #0845c7; background: var(--surface); }
+.button-outline:hover { background: #eaf1fe; }
+.button-primary { color: #fff; background: var(--primary); }
+.button-primary:hover { background: #0345cb; }
+.surface { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; }
+.source, .source-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.source { min-height: 40px; justify-content: space-between; padding: 4px 17px; }
+.source-main strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-label { border-left: 1px solid var(--border); font-size: 0; min-height: 17px; }
+.source select { color: var(--ink); background: var(--surface); border: 0; padding: 2px 16px 2px 0; max-width: 100%; min-width: 0; font-size: .91rem; }
+.source select:disabled { appearance: none; color: var(--soft); opacity: 1; cursor: default; }
+.link-button { color: #084aca; border: 0; background: none; padding: 3px 0; font-weight: 650; white-space: nowrap; }
+.link-button:hover { text-decoration: underline; }
+.link-button:disabled { color: var(--soft); text-decoration: none; opacity: .65; }
+.capture-notes { margin-top: 8px; padding: 6px 16px; color: var(--soft); font-size: .9rem; }
+.capture-notes summary { cursor: pointer; font-weight: 620; }
+.capture-notes ul { margin: 5px 0; padding-left: 21px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 13px 0; margin: 13px 0 18px; }
+.stats > div { padding-inline: clamp(12px, 2.4vw, 36px); }
+.stats > div + div { border-left: 1px solid var(--border); }
+dt { font-weight: 600; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+.stats dd { font-size: clamp(1.2rem, 2.3vw, 2.12rem); line-height: 1.22; font-weight: 730; letter-spacing: -.031em; }
+.stats small { margin-left: 8px; color: var(--soft); font-size: .46em; letter-spacing: normal; font-weight: 600; }
+.analysis-grid { display: grid; grid-template-columns: minmax(0, 2.42fr) minmax(260px, 1fr); gap: 12px; }
+.chart-panel, .inspector { min-width: 0; padding: 12px 18px 13px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { font-size: 1.52rem; font-weight: 720; line-height: 1.2; letter-spacing: -.028em; }
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; flex-shrink: 0; }
+.segmented button { border: 0; padding: 4px 13px; background: var(--surface); color: var(--ink); font-weight: 580; font-size: .9rem; white-space: nowrap; }
+.segmented button:first-child { border-radius: 7px 0 0 7px; }
+.segmented button:last-child { border-radius: 0 7px 7px 0; }
+.segmented button[aria-pressed="true"] { color: #0732a2; background: #cddfff; }
+.segmented button:hover { box-shadow: inset 0 0 0 1px #97b7fc; }
+.plot { --measure-gutter: 63px; position: relative; height: 210px; margin: 20px 0 23px var(--measure-gutter); border-bottom: 1px solid #7786a0; border-left: 1px solid #7786a0; }
+.y-tick { height: 1px; background: var(--rule); position: absolute; left: 0; right: 0; pointer-events: none; }
+.y-tick span { position: absolute; transform: translate(-100%, -50%); padding-right: 9px; line-height: 1; font-family: var(--mono); font-size: .78rem; white-space: nowrap; }
+.y-title { position: absolute; left: calc(-1 * var(--measure-gutter)); top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; font-size: .79rem; }
+.bars { display: flex; height: 100%; position: absolute; inset: 0; }
+.bar { position: relative; min-width: 0; flex: 1; background: transparent; border: 0; padding: 0; color: var(--ink); }
+.bar:hover { background: #e4edff80; }
+.bar[aria-pressed="true"] { z-index: 2; }
+.bar[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: min(100%, calc(var(--response-height) + 3px)); border: 1.5px solid #1355d6; border-radius: 2px 2px 0 0; pointer-events: none; }
+.bar > span { pointer-events: none; position: absolute; }
+.bar-segment { width: 74%; max-width: 25px; left: 50%; transform: translateX(-50%); }
+.wake { background: var(--wake); }
+.run { background: var(--run); }
+.over { background: var(--over); }
+.x-tick { display: none; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); font: .76rem/1.4 var(--mono); white-space: nowrap; }
+.x-tick.regular-tick { display: block; }
+.bar[aria-pressed="true"] .x-tick { display: block; padding-inline: 3px; border-radius: 3px; background: #cddfff; }
+.bar[aria-pressed="true"] + .bar .x-tick, .bar:has(+ .bar[aria-pressed="true"]) .x-tick { visibility: hidden; }
+.budget-line { position: absolute; z-index: 3; pointer-events: none; border-top: 2px dashed var(--deadline); }
+.axis-title { text-align: center; margin: -1px 0 4px 62px; font-size: .82rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin: 5px 0 15px; font-size: .82rem; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 14px; height: 11px; border-radius: 2px; }
+.legend-wake { background: var(--wake); }
+.legend-run { background: var(--run); }
+.legend-miss { background: var(--over); }
+.legend i.legend-deadline { width: 22px; height: 0; border-top: 2px dashed var(--deadline); border-radius: 0; }
+.pager, .page-buttons { display: flex; align-items: center; gap: 7px; font-size: .84rem; }
+.pager { justify-content: space-between; }
+.page-buttons button { padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.page-buttons button:hover:enabled { background: #ecf2ff; }
+.page-buttons button:disabled { color: #6c778c; opacity: .7; }
+#page-current { padding: 3px 8px; background: var(--primary); color: #fff; border-radius: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.empty-chart { min-height: 210px; margin-top: 20px; display: grid; place-items: center; color: var(--soft); text-align: center; }
+.inspector h3 { font-size: 2rem; font-weight: 730; margin-top: 10px; letter-spacing: -.033em; }
+.status { width: fit-content; display: inline-block; border-radius: 5px; padding: 1px 8px; font-size: .76rem; font-weight: 690; background: #dcf6e8; color: #145533; white-space: nowrap; }
+.status.missed { background: #ffe1e1; color: #9d2529; }
+.inspector .status { padding: 2px 12px; font-size: .98rem; }
+.cycle-metrics { margin: 16px 0; }
+.cycle-metrics > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 7px; border-top: 1px solid var(--rule); font-size: .91rem; }
+.cycle-metrics > div:last-child { border-bottom: 1px solid var(--rule); }
+.cycle-metrics dt { font-weight: 550; }
+.cycle-metrics dd { font-family: var(--mono); white-space: nowrap; }
+.diagnosis { padding: 10px 12px; border-radius: 8px; background: #f0ebff; color: #412290; font-size: .93rem; }
+.diagnosis strong { display: block; }
+.inspector-empty { margin-top: 14px; color: var(--soft); }
+.details { margin-top: 18px; padding: 8px 16px 13px; }
+.details h2 { margin-bottom: 5px; }
+.table-scroll { overflow: auto; max-height: 226px; scrollbar-color: #adb8cc #f3f5f9; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 590px; text-align: left; font-size: .88rem; }
+th, td { border-bottom: 1px solid var(--rule); padding: 3px 14px; white-space: nowrap; }
+th { position: sticky; z-index: 1; top: 0; background: var(--surface); border-bottom-color: #aeb9cd; font-weight: 650; }
+td { font-family: var(--mono); }
+td:last-child { font-family: inherit; }
+tr:has(.cycle-select[aria-pressed="true"]) td { background: #deebff; font-weight: 650; }
+tbody tr:hover td { background: #eaf1ff; }
+.cycle-select { font: inherit; padding: 0 5px; margin-left: -5px; border: 0; background: transparent; color: inherit; text-decoration: underline; text-decoration-color: #a5bce8; text-underline-offset: 3px; }
+.empty-table { color: var(--soft); }
+dialog { width: min(560px, calc(100% - 28px)); background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+dialog::backdrop { background: #101a3188; }
+dialog form { display: grid; gap: 10px; }
+dialog p { color: var(--soft); font-size: .94rem; }
+dialog label { font-weight: 650; }
+dialog textarea { width: 100%; padding: 9px; resize: vertical; border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: .87rem; }
+dialog .button { justify-self: end; }
+dialog .icon-button { border: 0; font-size: 1.5rem; line-height: 1; color: var(--ink); background: var(--page); border-radius: 5px; padding: 4px 9px; }
+dialog .import-error { color: #9d2529; }
+
+@media (max-width: 1000px) {
+  .shell { width: min(1448px, calc(100% - 40px)); }
+  .analysis-grid { grid-template-columns: minmax(0, 1.8fr) minmax(245px, 1fr); }
+  .legend { column-gap: 12px; }
+}
+@media (max-width: 780px) {
+  .intro { align-items: flex-start; flex-direction: column; }
+  .analysis-grid { grid-template-columns: 1fr; }
+  .stats dd { font-size: 1.45rem; }
+  .stats small { font-size: .61em; }
+}
+@media (max-width: 520px) {
+  .shell { width: calc(100% - 32px); }
+  .masthead-inner { min-height: 52px; }
+  .brand { font-size: 1.24rem; gap: 8px; }
+  .brand-icon { width: 31px; height: 31px; }
+  .brand-icon::before { width: 23px; height: 16px; }
+  .platform { font-size: .59rem; }
+  .platform span { margin-inline: 3px; }
+  .intro-actions { display: grid; width: 100%; grid-template-columns: 1fr 1fr; }
+  .button { padding-inline: 12px; }
+  .source { align-items: flex-start; gap: 8px; padding-inline: 11px; }
+  .source-main { flex-direction: column; align-items: flex-start; gap: 0; }
+  .source-main strong { max-width: 100%; }
+  .run-label { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
+  .stats > div { padding: 9px 12px; }
+  .stats > div:nth-child(odd) { border-left: 0; }
+  .stats > div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .chart-panel, .inspector, .details { padding-inline: 11px; }
+  h2 { font-size: 1.18rem; }
+  .segmented button { font-size: .75rem; padding-inline: 8px; }
+  .plot { --measure-gutter: 47px; height: 176px; }
+  .axis-title { margin-left: 47px; }
+  .legend { column-gap: 10px; font-size: .73rem; }
+}
+@media (max-width: 355px) {
+  .platform { white-space: normal; text-align: right; }
+  .platform span { display: none; }
+  .table-scroll { max-width: 100%; }
+}
+</style>
+
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">〽</span>Deadline Lens</div>
+      <div class="platform">QNX 8.0 <span aria-hidden="true">/</span> SLOG2 CAPTURES</div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Deadline analysis</h1>
+        <p>See when a real-time cycle starts, finishes, and misses its deadline.</p>
+      </div>
+      <div class="intro-actions">
+        <button id="load-native" class="button button-outline" type="button">Load saved QNX capture</button>
+        <button id="load-demo" class="button button-outline" type="button">Load demo</button>
+        <button id="open-import" class="button button-primary" type="button">Import capture</button>
+      </div>
+    </section>
+
+    <details class="capture-notes surface">
+      <summary>Compare the synthetic demo and saved QNX capture</summary>
+      <p>Both bundled runs missed 8 of 48 deadlines with an 8 ms budget. The demo uses simulated timings. The native probe ran in an x86-64 QEMU guest.</p>
+      <p>If late cycles finish even later, P95 response time can rise while the miss count stays the same.</p>
+      <div class="table-scroll" tabindex="0">
+        <table aria-label="Bundled capture timings">
+          <thead><tr>
+            <th>Measurement</th>
+            <th><a download="demo-slog2info.txt" href="data:text/plain;charset=utf-8,%23%20Synthetic%20Deadline%20Lens%20sample%20in%20QNX%208.0%20slog2info%20format%0ADec%20%205%2020%3A00%3A00.003%20%20%20deadline-lens.4104%20%20%20cycles%2A%20%20%2042%20%20%20DL1%20cycle%3D1%20release_ns%3D91000000000%20start_ns%3D91000193000%20finish_ns%3D91003244000%20deadline_ns%3D91008000000%0ADec%20%205%2020%3A00%3A00.028%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D2%20release_ns%3D91025000000%20start_ns%3D91025266000%20finish_ns%3D91028358000%20deadline_ns%3D91033000000%0ADec%20%205%2020%3A00%3A00.053%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D3%20release_ns%3D91050000000%20start_ns%3D91050339000%20finish_ns%3D91053472000%20deadline_ns%3D91058000000%0ADec%20%205%2020%3A00%3A00.078%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D4%20release_ns%3D91075000000%20start_ns%3D91075412000%20finish_ns%3D91078586000%20deadline_ns%3D91083000000%0ADec%20%205%2020%3A00%3A00.103%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D5%20release_ns%3D91100000000%20start_ns%3D91100485000%20finish_ns%3D91103700000%20deadline_ns%3D91108000000%0ADec%20%205%2020%3A00%3A00.128%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D6%20release_ns%3D91125000000%20start_ns%3D91125558000%20finish_ns%3D91128594000%20deadline_ns%3D91133000000%0ADec%20%205%2020%3A00%3A00.153%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D7%20release_ns%3D91150000000%20start_ns%3D91150141000%20finish_ns%3D91153218000%20deadline_ns%3D91158000000%0ADec%20%205%2020%3A00%3A00.187%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D8%20release_ns%3D91175000000%20start_ns%3D91175214000%20finish_ns%3D91187332000%20deadline_ns%3D91183000000%0ADec%20%205%2020%3A00%3A00.215%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D9%20release_ns%3D91200000000%20start_ns%3D91200287000%20finish_ns%3D91215446000%20deadline_ns%3D91208000000%0ADec%20%205%2020%3A00%3A00.228%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D10%20release_ns%3D91225000000%20start_ns%3D91225360000%20finish_ns%3D91228560000%20deadline_ns%3D91233000000%0ADec%20%205%2020%3A00%3A00.253%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D11%20release_ns%3D91250000000%20start_ns%3D91250433000%20finish_ns%3D91253454000%20deadline_ns%3D91258000000%0ADec%20%205%2020%3A00%3A00.278%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D12%20release_ns%3D91275000000%20start_ns%3D91275506000%20finish_ns%3D91278568000%20deadline_ns%3D91283000000%0ADec%20%205%2020%3A00%3A00.303%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D13%20release_ns%3D91300000000%20start_ns%3D91300579000%20finish_ns%3D91303682000%20deadline_ns%3D91308000000%0ADec%20%205%2020%3A00%3A00.328%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D14%20release_ns%3D91325000000%20start_ns%3D91325162000%20finish_ns%3D91328306000%20deadline_ns%3D91333000000%0ADec%20%205%2020%3A00%3A00.353%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D15%20release_ns%3D91350000000%20start_ns%3D91350235000%20finish_ns%3D91353420000%20deadline_ns%3D91358000000%0ADec%20%205%2020%3A00%3A00.388%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D16%20release_ns%3D91375000000%20start_ns%3D91385308000%20finish_ns%3D91388534000%20deadline_ns%3D91383000000%0ADec%20%205%2020%3A00%3A00.411%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D17%20release_ns%3D91400000000%20start_ns%3D91408381000%20finish_ns%3D91411428000%20deadline_ns%3D91408000000%0ADec%20%205%2020%3A00%3A00.428%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D18%20release_ns%3D91425000000%20start_ns%3D91425454000%20finish_ns%3D91428542000%20deadline_ns%3D91433000000%0ADec%20%205%2020%3A00%3A00.453%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D19%20release_ns%3D91450000000%20start_ns%3D91450527000%20finish_ns%3D91453656000%20deadline_ns%3D91458000000%0ADec%20%205%2020%3A00%3A00.478%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D20%20release_ns%3D91475000000%20start_ns%3D91475600000%20finish_ns%3D91478770000%20deadline_ns%3D91483000000%0ADec%20%205%2020%3A00%3A00.503%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D21%20release_ns%3D91500000000%20start_ns%3D91500183000%20finish_ns%3D91503394000%20deadline_ns%3D91508000000%0ADec%20%205%2020%3A00%3A00.528%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D22%20release_ns%3D91525000000%20start_ns%3D91525256000%20finish_ns%3D91528288000%20deadline_ns%3D91533000000%0ADec%20%205%2020%3A00%3A00.553%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D23%20release_ns%3D91550000000%20start_ns%3D91550329000%20finish_ns%3D91553402000%20deadline_ns%3D91558000000%0ADec%20%205%2020%3A00%3A00.578%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D24%20release_ns%3D91575000000%20start_ns%3D91575402000%20finish_ns%3D91578516000%20deadline_ns%3D91583000000%0ADec%20%205%2020%3A00%3A00.603%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D25%20release_ns%3D91600000000%20start_ns%3D91600475000%20finish_ns%3D91603630000%20deadline_ns%3D91608000000%0ADec%20%205%2020%3A00%3A00.628%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D26%20release_ns%3D91625000000%20start_ns%3D91625548000%20finish_ns%3D91628744000%20deadline_ns%3D91633000000%0ADec%20%205%2020%3A00%3A00.653%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D27%20release_ns%3D91650000000%20start_ns%3D91650131000%20finish_ns%3D91653148000%20deadline_ns%3D91658000000%0ADec%20%205%2020%3A00%3A00.678%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D28%20release_ns%3D91675000000%20start_ns%3D91675204000%20finish_ns%3D91678262000%20deadline_ns%3D91683000000%0ADec%20%205%2020%3A00%3A00.703%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D29%20release_ns%3D91700000000%20start_ns%3D91700277000%20finish_ns%3D91703376000%20deadline_ns%3D91708000000%0ADec%20%205%2020%3A00%3A00.728%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D30%20release_ns%3D91725000000%20start_ns%3D91725350000%20finish_ns%3D91728490000%20deadline_ns%3D91733000000%0ADec%20%205%2020%3A00%3A00.753%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D31%20release_ns%3D91750000000%20start_ns%3D91750423000%20finish_ns%3D91753604000%20deadline_ns%3D91758000000%0ADec%20%205%2020%3A00%3A00.787%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D32%20release_ns%3D91775000000%20start_ns%3D91775496000%20finish_ns%3D91787718000%20deadline_ns%3D91783000000%0ADec%20%205%2020%3A00%3A00.815%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D33%20release_ns%3D91800000000%20start_ns%3D91800569000%20finish_ns%3D91815612000%20deadline_ns%3D91808000000%0ADec%20%205%2020%3A00%3A00.828%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D34%20release_ns%3D91825000000%20start_ns%3D91825152000%20finish_ns%3D91828236000%20deadline_ns%3D91833000000%0ADec%20%205%2020%3A00%3A00.853%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D35%20release_ns%3D91850000000%20start_ns%3D91850225000%20finish_ns%3D91853350000%20deadline_ns%3D91858000000%0ADec%20%205%2020%3A00%3A00.878%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D36%20release_ns%3D91875000000%20start_ns%3D91875298000%20finish_ns%3D91878464000%20deadline_ns%3D91883000000%0ADec%20%205%2020%3A00%3A00.903%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D37%20release_ns%3D91900000000%20start_ns%3D91900371000%20finish_ns%3D91903578000%20deadline_ns%3D91908000000%0ADec%20%205%2020%3A00%3A00.928%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D38%20release_ns%3D91925000000%20start_ns%3D91925444000%20finish_ns%3D91928472000%20deadline_ns%3D91933000000%0ADec%20%205%2020%3A00%3A00.953%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D39%20release_ns%3D91950000000%20start_ns%3D91950517000%20finish_ns%3D91953586000%20deadline_ns%3D91958000000%0ADec%20%205%2020%3A00%3A00.988%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D40%20release_ns%3D91975000000%20start_ns%3D91985590000%20finish_ns%3D91988700000%20deadline_ns%3D91983000000%0ADec%20%205%2020%3A00%3A01.011%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D41%20release_ns%3D92000000000%20start_ns%3D92008173000%20finish_ns%3D92011324000%20deadline_ns%3D92008000000%0ADec%20%205%2020%3A00%3A01.028%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D42%20release_ns%3D92025000000%20start_ns%3D92025246000%20finish_ns%3D92028438000%20deadline_ns%3D92033000000%0ADec%20%205%2020%3A00%3A01.053%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D43%20release_ns%3D92050000000%20start_ns%3D92050319000%20finish_ns%3D92053332000%20deadline_ns%3D92058000000%0ADec%20%205%2020%3A00%3A01.078%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D44%20release_ns%3D92075000000%20start_ns%3D92075392000%20finish_ns%3D92078446000%20deadline_ns%3D92083000000%0ADec%20%205%2020%3A00%3A01.103%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D45%20release_ns%3D92100000000%20start_ns%3D92100465000%20finish_ns%3D92103560000%20deadline_ns%3D92108000000%0ADec%20%205%2020%3A00%3A01.128%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D46%20release_ns%3D92125000000%20start_ns%3D92125538000%20finish_ns%3D92128674000%20deadline_ns%3D92133000000%0ADec%20%205%2020%3A00%3A01.153%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D47%20release_ns%3D92150000000%20start_ns%3D92150121000%20finish_ns%3D92153298000%20deadline_ns%3D92158000000%0ADec%20%205%2020%3A00%3A01.178%20%20%20deadline-lens.4104%20%20%20cycles%20%20%20%2042%20%20%20DL1%20cycle%3D48%20release_ns%3D92175000000%20start_ns%3D92175194000%20finish_ns%3D92178412000%20deadline_ns%3D92183000000%0A">Synthetic demo</a></th>
+            <th><a download="qnx-8-guest-slog2info.txt" href="data:text/plain;charset=utf-8,1796527263.455%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%2A%20%20%20%2042%20%20DL1%20cycle%3D1%20release_ns%3D21619660899%20start_ns%3D21620531253%20finish_ns%3D21624409042%20deadline_ns%3D21627660899%0A1796527263.480%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D2%20release_ns%3D21644660899%20start_ns%3D21645324449%20finish_ns%3D21649248679%20deadline_ns%3D21652660899%0A1796527263.505%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D3%20release_ns%3D21669660899%20start_ns%3D21670312628%20finish_ns%3D21674327843%20deadline_ns%3D21677660899%0A1796527263.530%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D4%20release_ns%3D21694660899%20start_ns%3D21695332577%20finish_ns%3D21699361895%20deadline_ns%3D21702660899%0A1796527263.555%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D5%20release_ns%3D21719660899%20start_ns%3D21720443761%20finish_ns%3D21724539734%20deadline_ns%3D21727660899%0A1796527263.580%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D6%20release_ns%3D21744660899%20start_ns%3D21745547135%20finish_ns%3D21749262349%20deadline_ns%3D21752660899%0A1796527263.605%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D7%20release_ns%3D21769660899%20start_ns%3D21770446655%20finish_ns%3D21774255762%20deadline_ns%3D21777660899%0A1796527263.639%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D8%20release_ns%3D21794660899%20start_ns%3D21795472018%20finish_ns%3D21808551647%20deadline_ns%3D21802660899%0A1796527263.667%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D9%20release_ns%3D21819660899%20start_ns%3D21820447553%20finish_ns%3D21836458278%20deadline_ns%3D21827660899%0A1796527263.680%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D10%20release_ns%3D21844660899%20start_ns%3D21845170058%20finish_ns%3D21849213348%20deadline_ns%3D21852660899%0A1796527263.705%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D11%20release_ns%3D21869660899%20start_ns%3D21870338060%20finish_ns%3D21874162206%20deadline_ns%3D21877660899%0A1796527263.730%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D12%20release_ns%3D21894660899%20start_ns%3D21895339302%20finish_ns%3D21899370528%20deadline_ns%3D21902660899%0A1796527263.755%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D13%20release_ns%3D21919660899%20start_ns%3D21920252996%20finish_ns%3D21924471204%20deadline_ns%3D21927660899%0A1796527263.780%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D14%20release_ns%3D21944660899%20start_ns%3D21945451429%20finish_ns%3D21949264200%20deadline_ns%3D21952660899%0A1796527263.805%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D15%20release_ns%3D21969660899%20start_ns%3D21970323365%20finish_ns%3D21974259870%20deadline_ns%3D21977660899%0A1796527263.840%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D16%20release_ns%3D21994660899%20start_ns%3D22005106585%20finish_ns%3D22009243656%20deadline_ns%3D22002660899%0A1796527263.863%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D17%20release_ns%3D22019660899%20start_ns%3D22028628033%20finish_ns%3D22032404135%20deadline_ns%3D22027660899%0A1796527263.880%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D18%20release_ns%3D22044660899%20start_ns%3D22045623688%20finish_ns%3D22049336246%20deadline_ns%3D22052660899%0A1796527263.905%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D19%20release_ns%3D22069660899%20start_ns%3D22070464433%20finish_ns%3D22074238773%20deadline_ns%3D22077660899%0A1796527263.930%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D20%20release_ns%3D22094660899%20start_ns%3D22095425187%20finish_ns%3D22099235382%20deadline_ns%3D22102660899%0A1796527263.955%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D21%20release_ns%3D22119660899%20start_ns%3D22120733838%20finish_ns%3D22124291775%20deadline_ns%3D22127660899%0A1796527263.980%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D22%20release_ns%3D22144660899%20start_ns%3D22145327050%20finish_ns%3D22149268319%20deadline_ns%3D22152660899%0A1796527264.005%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D23%20release_ns%3D22169660899%20start_ns%3D22170188998%20finish_ns%3D22174341290%20deadline_ns%3D22177660899%0A1796527264.030%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D24%20release_ns%3D22194660899%20start_ns%3D22195356651%20finish_ns%3D22199279952%20deadline_ns%3D22202660899%0A1796527264.055%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D25%20release_ns%3D22219660899%20start_ns%3D22220482836%20finish_ns%3D22224268191%20deadline_ns%3D22227660899%0A1796527264.080%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D26%20release_ns%3D22244660899%20start_ns%3D22245255347%20finish_ns%3D22249211946%20deadline_ns%3D22252660899%0A1796527264.105%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D27%20release_ns%3D22269660899%20start_ns%3D22270620900%20finish_ns%3D22274499587%20deadline_ns%3D22277660899%0A1796527264.130%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D28%20release_ns%3D22294660899%20start_ns%3D22295369711%20finish_ns%3D22299388432%20deadline_ns%3D22302660899%0A1796527264.155%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D29%20release_ns%3D22319660899%20start_ns%3D22320388182%20finish_ns%3D22324498447%20deadline_ns%3D22327660899%0A1796527264.180%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D30%20release_ns%3D22344660899%20start_ns%3D22345526222%20finish_ns%3D22349286120%20deadline_ns%3D22352660899%0A1796527264.205%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D31%20release_ns%3D22369660899%20start_ns%3D22370472364%20finish_ns%3D22374354857%20deadline_ns%3D22377660899%0A1796527264.239%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D32%20release_ns%3D22394660899%20start_ns%3D22395347137%20finish_ns%3D22408449967%20deadline_ns%3D22402660899%0A1796527264.267%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D33%20release_ns%3D22419660899%20start_ns%3D22420387230%20finish_ns%3D22436394020%20deadline_ns%3D22427660899%0A1796527264.280%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D34%20release_ns%3D22444660899%20start_ns%3D22445219646%20finish_ns%3D22449305213%20deadline_ns%3D22452660899%0A1796527264.305%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D35%20release_ns%3D22469660899%20start_ns%3D22470293108%20finish_ns%3D22474223749%20deadline_ns%3D22477660899%0A1796527264.330%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D36%20release_ns%3D22494660899%20start_ns%3D22495289316%20finish_ns%3D22499257651%20deadline_ns%3D22502660899%0A1796527264.355%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D37%20release_ns%3D22519660899%20start_ns%3D22520358323%20finish_ns%3D22524274324%20deadline_ns%3D22527660899%0A1796527264.380%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D38%20release_ns%3D22544660899%20start_ns%3D22545606254%20finish_ns%3D22549329449%20deadline_ns%3D22552660899%0A1796527264.405%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D39%20release_ns%3D22569660899%20start_ns%3D22570330557%20finish_ns%3D22574589375%20deadline_ns%3D22577660899%0A1796527264.440%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D40%20release_ns%3D22594660899%20start_ns%3D22605316390%20finish_ns%3D22609325234%20deadline_ns%3D22602660899%0A1796527264.463%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D41%20release_ns%3D22619660899%20start_ns%3D22628303169%20finish_ns%3D22632299429%20deadline_ns%3D22627660899%0A1796527264.480%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D42%20release_ns%3D22644660899%20start_ns%3D22645472066%20finish_ns%3D22649310559%20deadline_ns%3D22652660899%0A1796527264.505%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D43%20release_ns%3D22669660899%20start_ns%3D22670544982%20finish_ns%3D22674356515%20deadline_ns%3D22677660899%0A1796527264.530%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D44%20release_ns%3D22694660899%20start_ns%3D22695366103%20finish_ns%3D22699440493%20deadline_ns%3D22702660899%0A1796527264.555%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D45%20release_ns%3D22719660899%20start_ns%3D22720402741%20finish_ns%3D22724471699%20deadline_ns%3D22727660899%0A1796527264.580%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D46%20release_ns%3D22744660899%20start_ns%3D22745496717%20finish_ns%3D22749444923%20deadline_ns%3D22752660899%0A1796527264.605%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D47%20release_ns%3D22769660899%20start_ns%3D22770332678%20finish_ns%3D22774509566%20deadline_ns%3D22777660899%0A1796527264.630%20%20%20%20%20%20%20%20%20%20%20deadline_lens.286740%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles%20%20%20%20%2042%20%20DL1%20cycle%3D48%20release_ns%3D22794660899%20start_ns%3D22795422479%20finish_ns%3D22799344542%20deadline_ns%3D22802660899%0A">QNX 8 native probe</a></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row">Cycle 9 execution</th><td>15.159 ms</td><td>16.011 ms</td></tr>
+            <tr><th scope="row">Cycle 16 wait before start</th><td>10.308 ms</td><td>10.446 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <section class="source surface" aria-label="Capture source">
+      <div class="source-main">
+        <strong id="source-name">Synthetic demo</strong>
+        <label class="run-label" for="run-select">Run</label>
+        <select id="run-select" aria-label="Capture run"></select>
+      </div>
+      <button id="export" type="button" class="link-button">Export CSV</button>
+    </section>
+    <p id="announcement" class="sr-only" role="status"></p>
+    <details id="capture-notes" class="capture-notes surface" hidden>
+      <summary id="capture-summary"></summary>
+      <ul id="capture-messages"></ul>
+    </details>
+
+    <dl class="stats surface" aria-label="Run summary">
+      <div><dt>Cycles</dt><dd id="stat-count">–</dd></div>
+      <div><dt>Deadline misses</dt><dd><span id="stat-misses">–</span><small id="stat-rate"></small></dd></div>
+      <div><dt>P95 response</dt><dd id="stat-p95">–</dd></div>
+      <div><dt>Worst slack</dt><dd id="stat-slack">–</dd></div>
+    </dl>
+
+    <div class="analysis-grid">
+      <section class="chart-panel surface" aria-labelledby="chart-heading">
+        <div class="section-head">
+          <h2 id="chart-heading">Cycle timing</h2>
+          <div class="segmented" role="group" aria-label="Filter cycles">
+            <button id="all-cycles" type="button" aria-pressed="true">All cycles</button>
+            <button id="misses-only" type="button" aria-pressed="false">Misses only</button>
+          </div>
+        </div>
+        <div id="chart"></div>
+        <p class="axis-title">Cycle number</p>
+        <ul class="legend" aria-label="Chart legend">
+          <li><i class="legend-wake"></i>Wake delay</li>
+          <li><i class="legend-run"></i>Execution</li>
+          <li><i class="legend-deadline"></i><span id="deadline-label">Deadline</span></li>
+          <li><i class="legend-miss"></i>Time over deadline</li>
+        </ul>
+        <div class="pager">
+          <span id="page-range"></span>
+          <div class="page-buttons" aria-label="Chart pages">
+            <button id="previous-page" type="button">‹ Prev</button>
+            <span id="page-current"></span>
+            <button id="next-page" type="button">Next ›</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="inspector surface" aria-labelledby="inspector-heading">
+        <h2 id="inspector-heading">Cycle inspector</h2>
+        <div id="inspector-content"></div>
+      </section>
+    </div>
+
+    <section class="details surface" aria-labelledby="details-heading">
+      <h2 id="details-heading">Cycle details</h2>
+      <div class="table-scroll" tabindex="0" aria-label="Scrollable cycle details">
+        <table>
+          <thead><tr><th scope="col">Cycle</th><th scope="col">Wake delay</th><th scope="col">Execution</th><th scope="col">Response</th><th scope="col">Slack</th><th scope="col">Status</th></tr></thead>
+          <tbody id="cycle-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="import-dialog" aria-labelledby="import-heading">
+    <form id="import-form">
+      <div class="section-head">
+        <h2 id="import-heading">Import capture</h2>
+        <button id="close-import" class="icon-button" type="button" aria-label="Close import">×</button>
+      </div>
+      <p>Open a QNX <code>slog2info</code> text export or paste the <code>DL1</code> records below. Files are read in this browser.</p>
+      <label class="file-label" for="capture-file">Capture file</label>
+      <input id="capture-file" type="file" accept=".txt,.log,.out,text/plain">
+      <label for="capture-text">Capture text</label>
+      <textarea id="capture-text" rows="7" placeholder="Paste your slog2info output" spellcheck="false"></textarea>
+      <p id="import-error" class="import-error" role="alert" hidden></p>
+      <button type="submit" class="button button-primary">Analyze capture</button>
+    </form>
+  </dialog>
+  <noscript><p class="shell">Enable JavaScript to analyze a capture.</p></noscript>
+<script>(function exposeDeadlineLens() {
+  'use strict';
+
+  const payloadPattern = /^DL1[ \t]+cycle=(\d+)[ \t]+release_ns=(\d+)[ \t]+start_ns=(\d+)[ \t]+finish_ns=(\d+)[ \t]+deadline_ns=(\d+)$/;
+  const slogPattern = /^(?:[A-Z][a-z]{2}[ \t]+\d{1,2}[ \t]+\d{2}:\d{2}:\d{2}\.\d{3}|-?\d+\.\d{3})[ \t]+(?<set>[^\s]+)\.(?<pid>\d+)[ \t]+(?<buffer>[^\s*]+)\*?[ \t]+\d+(?:[ \t]+\d+)?(?:[ \t]+(?:[0-7]|SLOG2_[A-Z0-9]+))?[ \t]+(?<payload>DL1(?:[ \t]+.*)?)$/;
+  const controlSequence = /\x1b\[[0-?]*[ -/]*[@-~]/g;
+  const uint64Max = (1n << 64n) - 1n;
+
+  function toMilliseconds(nanoseconds) {
+    return Number(nanoseconds) / 1_000_000;
+  }
+
+  function interpretCycle(payload, line) {
+    const match = payloadPattern.exec(payload);
+    if (!match) {
+      return 'Expected a DL1 record with cycle, release_ns, start_ns, finish_ns and deadline_ns.';
+    }
+    const fields = match.slice(1);
+    if (fields.some((value) => value.length > 20)) {
+      return 'A DL1 field is outside the supported integer range.';
+    }
+
+    const [cycleId, releaseNs, startNs, finishNs, deadlineNs] = fields.map(BigInt);
+    if (cycleId < 1n || cycleId > BigInt(Number.MAX_SAFE_INTEGER)
+        || [releaseNs, startNs, finishNs, deadlineNs].some((value) => value > uint64Max)) {
+      return 'A DL1 field is outside the supported integer range.';
+    }
+    if (startNs < releaseNs || finishNs < startNs || deadlineNs <= releaseNs) {
+      return 'Timestamps must satisfy release ≤ start ≤ finish and release < deadline.';
+    }
+
+    const wakeNs = startNs - releaseNs;
+    const runNs = finishNs - startNs;
+    const responseNs = finishNs - releaseNs;
+    const budgetNs = deadlineNs - releaseNs;
+    const slackNs = deadlineNs - finishNs;
+    const late = slackNs < 0n;
+    let cause = 'on-time';
+    if (late) {
+      if (startNs >= deadlineNs) cause = 'late-start';
+      else if (runNs > budgetNs) cause = 'long-work';
+      else cause = 'combined';
+    }
+    return {
+      cycle: Number(cycleId), releaseNs, startNs, finishNs, deadlineNs, line,
+      wakeMs: toMilliseconds(wakeNs), runMs: toMilliseconds(runNs),
+      responseMs: toMilliseconds(responseNs), budgetMs: toMilliseconds(budgetNs),
+      slackMs: toMilliseconds(slackNs), late, cause,
+    };
+  }
+
+  function parseLog(text) {
+    const runs = [];
+    const issues = [];
+    const streams = new Map();
+    let ignoredLineCount = 0;
+
+    for (const [index, rawLine] of text.split(/\r\n|\r|\n/).entries()) {
+      const line = index + 1;
+      const clean = rawLine.replace(controlSequence, '').trim();
+      if (!clean) continue;
+
+      const prefix = slogPattern.exec(clean)?.groups;
+      const payload = prefix?.payload ?? clean;
+      if (!/^DL1(?:[ \t]|$)/.test(payload)) {
+        ignoredLineCount++;
+        continue;
+      }
+
+      const cycle = interpretCycle(payload, line);
+      if (typeof cycle === 'string') {
+        issues.push({ line, message: cycle });
+        continue;
+      }
+
+      const key = prefix ? JSON.stringify([prefix.set, prefix.pid, prefix.buffer]) : '';
+      if (!streams.has(key)) streams.set(key, { current: null, number: 0, seen: new Set() });
+      const stream = streams.get(key);
+      const signature = [cycle.cycle, cycle.releaseNs, cycle.startNs, cycle.finishNs, cycle.deadlineNs].join('/');
+      if (stream.seen.has(signature)) {
+        issues.push({ line, message: 'Duplicate DL1 record skipped.' });
+        continue;
+      }
+      stream.seen.add(signature);
+
+      let run = stream.current;
+      const previous = run?.cycles.at(-1);
+      if (!previous || cycle.cycle <= previous.cycle || cycle.releaseNs <= previous.releaseNs) {
+        stream.number++;
+        run = {
+          id: `run-${runs.length + 1}`,
+          label: `${prefix ? `${prefix.set}.${prefix.pid}/${prefix.buffer}` : 'Raw records'} · Run ${stream.number}`,
+          pid: prefix ? prefix.pid : null,
+          bufferSet: prefix?.set ?? null,
+          buffer: prefix?.buffer ?? null,
+          firstCycle: cycle.cycle,
+          lastCycle: cycle.cycle,
+          missingCycles: 0,
+          cycles: [],
+        };
+        stream.current = run;
+        runs.push(run);
+      }
+
+      cycle.offsetMs = toMilliseconds(cycle.releaseNs - (run.cycles[0]?.releaseNs ?? cycle.releaseNs));
+      run.cycles.push(cycle);
+      run.lastCycle = cycle.cycle;
+      run.missingCycles = run.lastCycle - run.cycles.length;
+    }
+
+    return { runs, issues, ignoredLineCount };
+  }
+
+  function summarize(cycles) {
+    const responses = [];
+    let misses = 0;
+    let worstSlackMs = null;
+    let maxWakeMs = null;
+    let maxRunMs = null;
+    for (const cycle of cycles) {
+      responses.push(cycle.responseMs);
+      if (cycle.late) misses++;
+      worstSlackMs = Math.min(worstSlackMs ?? Infinity, cycle.slackMs);
+      maxWakeMs = Math.max(maxWakeMs ?? 0, cycle.wakeMs);
+      maxRunMs = Math.max(maxRunMs ?? 0, cycle.runMs);
+    }
+    responses.sort((a, b) => a - b);
+    const count = responses.length;
+    return {
+      count,
+      misses,
+      missRate: count ? misses / count : 0,
+      p95ResponseMs: count ? responses[Math.ceil(count * 0.95) - 1] : null,
+      worstSlackMs, maxWakeMs, maxRunMs,
+    };
+  }
+
+  function buildSampleLog() {
+    const lines = ['# Synthetic Deadline Lens sample in QNX 8.0 slog2info format'];
+    const elapsedBase = 91_000_000_000;
+    const wallClockBase = Date.UTC(2026, 11, 5, 20, 0, 0);
+    const extraWorkUs = new Map([[8, 9_000], [9, 12_000]]);
+    const extraWakeUs = new Map([[16, 10_000], [17, 8_000]]);
+    for (let cycle = 1; cycle <= 48; cycle++) {
+      const phase = (cycle - 1) % 24 + 1;
+      const release = elapsedBase + (cycle - 1) * 25_000_000;
+      const wakeUs = 120 + (cycle * 73) % 490 + (extraWakeUs.get(phase) ?? 0);
+      const workUs = 3_010 + (cycle * 41) % 220 + (extraWorkUs.get(phase) ?? 0);
+      const start = release + wakeUs * 1_000;
+      const finish = start + workUs * 1_000;
+      const deadline = release + 8_000_000;
+      const clock = new Date(wallClockBase + Math.floor((finish - elapsedBase) / 1_000_000))
+        .toISOString().slice(11, 23);
+      const buffer = cycle === 1 ? 'cycles*' : 'cycles ';
+      lines.push(`Dec  5 ${clock}   deadline-lens.4104   ${buffer}   42   DL1 cycle=${cycle} release_ns=${release} start_ns=${start} finish_ns=${finish} deadline_ns=${deadline}`);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  const api = Object.freeze({ parseLog, summarize, sampleLog: buildSampleLog() });
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else globalThis.DeadlineLens = api;
+})();
+
+'use strict';
+
+const { parseLog, summarize, sampleLog } = globalThis.DeadlineLens;
+const demoCapture = parseLog(sampleLog);
+const demoUrl = URL.createObjectURL(new Blob([sampleLog], { type: 'text/plain;charset=utf-8' }));
+const byId = (id) => document.getElementById(id);
+const integer = new Intl.NumberFormat('en-US');
+const milliseconds = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 6,
+});
+const narrow = window.matchMedia('(max-width: 640px)');
+const importDialog = byId('import-dialog');
+const importForm = byId('import-form');
+const fileInput = byId('capture-file');
+const textInput = byId('capture-text');
+const runSelect = byId('run-select');
+const chart = byId('chart');
+const rowContainer = byId('cycle-rows');
+const tableScroller = rowContainer.closest('.table-scroll');
+const maxCaptureBytes = 12 * 1024 * 1024;
+
+const state = {
+  capture: null,
+  source: '',
+  run: null,
+  selected: null,
+  missesOnly: false,
+  page: 0,
+};
+
+function element(tag, name, content) {
+  const node = document.createElement(tag);
+  if (name) node.className = name;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function formatMs(value, signed = false) {
+  if (value === null) return '–';
+  const sign = value < 0 ? '−' : signed && value > 0 ? '+' : '';
+  return sign + milliseconds.format(Math.abs(value)) + ' ms';
+}
+
+function status(cycle, concise = false) {
+  const label = cycle.late ? (concise ? 'Missed' : 'Missed deadline') : 'On time';
+  return element('span', cycle.late ? 'status missed' : 'status', label);
+}
+
+function visibleCycles() {
+  const cycles = state.run.cycles;
+  return state.missesOnly ? cycles.filter((cycle) => cycle.late) : cycles;
+}
+
+function pageSize() {
+  return narrow.matches ? 24 : 48;
+}
+
+function loadCapture(capture, name) {
+  state.capture = capture;
+  state.source = name;
+  byId('source-name').textContent = name;
+  byId('source-name').title = name;
+  runSelect.replaceChildren(...capture.runs.map((run) => new Option(run.label, run.id)));
+  runSelect.disabled = capture.runs.length === 1;
+  runSelect.value = capture.runs[0].id;
+  selectRun(capture.runs[0]);
+}
+
+function selectRun(run) {
+  state.run = run;
+  state.missesOnly = false;
+  state.page = 0;
+  state.selected = run.cycles.slice(0, pageSize()).find((cycle) => cycle.late) ?? run.cycles[0];
+  renderSummary();
+  renderView();
+  byId('announcement').textContent = state.source + '. ' + run.cycles.length + ' cycles loaded.';
+}
+
+function renderSummary() {
+  const summary = summarize(state.run.cycles);
+  byId('stat-count').textContent = integer.format(summary.count);
+  byId('stat-misses').textContent = integer.format(summary.misses);
+  byId('stat-rate').textContent = (summary.missRate * 100).toFixed(1) + '%';
+  byId('stat-p95').textContent = formatMs(summary.p95ResponseMs);
+  byId('stat-slack').textContent = formatMs(summary.worstSlackMs, true);
+
+  const issues = state.capture.issues;
+  const messages = issues.slice(0, 12).map(({ line, message }) => 'Line ' + line + ' — ' + message);
+  if (issues.length > messages.length) {
+    messages.push((issues.length - messages.length) + ' additional line issues.');
+  }
+  if (state.run.missingCycles) {
+    messages.unshift(integer.format(state.run.missingCycles) + ' cycle IDs are absent between cycle 1 and the last observed cycle. Only observed cycles are included in the metrics.');
+  }
+  byId('capture-notes').hidden = messages.length === 0;
+  byId('capture-notes').open = false;
+  byId('capture-summary').textContent = 'Capture notes (' + (issues.length + Number(state.run.missingCycles > 0)) + ')';
+  byId('capture-messages').replaceChildren(...messages.map((message) => element('li', '', message)));
+}
+
+function renderView() {
+  const cycles = visibleCycles();
+  const size = pageSize();
+  const pageCount = Math.max(1, Math.ceil(cycles.length / size));
+  state.page = Math.min(state.page, pageCount - 1);
+  const start = state.page * size;
+  const page = cycles.slice(start, start + size);
+  if (!page.includes(state.selected)) state.selected = page[0] ?? null;
+
+  byId('all-cycles').setAttribute('aria-pressed', String(!state.missesOnly));
+  byId('misses-only').setAttribute('aria-pressed', String(state.missesOnly));
+  byId('previous-page').disabled = state.page === 0;
+  byId('next-page').disabled = state.page >= pageCount - 1;
+  byId('page-current').textContent = (state.page + 1) + ' / ' + pageCount;
+  byId('page-range').textContent = cycles.length
+    ? integer.format(start + 1) + '–' + integer.format(start + page.length) + ' of ' + integer.format(cycles.length) + (state.missesOnly ? ' misses' : ' cycles')
+    : '0 misses';
+  byId('export').disabled = cycles.length === 0;
+
+  renderChart(page);
+  renderRows(page);
+  revealSelectedRow();
+  renderInspector();
+}
+
+function chartScale(cycles) {
+  const maximum = cycles.reduce((limit, cycle) => Math.max(limit, cycle.responseMs, cycle.budgetMs), 0);
+  const target = maximum / 5;
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const multiple = [1, 2, 2.5, 5, 10].find((candidate) => candidate * magnitude >= target);
+  const step = multiple * magnitude;
+  const tickCount = Math.ceil(maximum / step);
+  return { step, tickCount, top: step * tickCount };
+}
+
+function chartSegment(kind, start, end, scale) {
+  const segment = element('span', 'bar-segment ' + kind);
+  segment.style.bottom = (100 * start / scale) + '%';
+  segment.style.height = (100 * (end - start) / scale) + '%';
+  return segment;
+}
+
+function renderChart(cycles) {
+  byId('deadline-label').textContent = 'Deadline';
+  if (!cycles.length) {
+    chart.replaceChildren(element('p', 'empty-chart', 'No deadline misses in this run.'));
+    return;
+  }
+
+  const plot = element('div', 'plot');
+  plot.append(element('span', 'y-title', 'Time (ms)'));
+  const scale = chartScale(cycles);
+  const tickFormat = new Intl.NumberFormat('en-US', {
+    maximumSignificantDigits: 4,
+    notation: scale.top >= 1e6 ? 'compact' : 'standard',
+  });
+  for (let index = 0; index <= scale.tickCount; index++) {
+    const tick = element('div', 'y-tick');
+    tick.style.bottom = (100 * index / scale.tickCount) + '%';
+    tick.append(element('span', '', tickFormat.format(index * scale.step)));
+    plot.append(tick);
+  }
+
+  const bars = element('div', 'bars');
+  bars.setAttribute('role', 'group');
+  bars.setAttribute('aria-label', 'Select a cycle to inspect its timing');
+  const labelStep = Math.max(1, Math.ceil(cycles.length / (narrow.matches ? 6 : 13)));
+  for (const [index, cycle] of cycles.entries()) {
+    const bar = element('button', 'bar');
+    bar.type = 'button';
+    bar.dataset.cycle = cycle.cycle;
+    bar.style.setProperty('--response-height', (100 * cycle.responseMs / scale.top) + '%');
+    bar.setAttribute('aria-pressed', String(cycle === state.selected));
+    const label = 'Cycle ' + cycle.cycle + ', ' + formatMs(cycle.responseMs) + ' response, ' + (cycle.late ? 'missed deadline' : 'on time');
+    bar.setAttribute('aria-label', label);
+    bar.title = label;
+    const wake = chartSegment('wake', 0, cycle.wakeMs, scale.top);
+    const work = chartSegment('run', cycle.wakeMs, cycle.responseMs, scale.top);
+    bar.append(wake, work);
+    if (cycle.late) bar.append(chartSegment('over', cycle.budgetMs, cycle.responseMs, scale.top));
+    const tick = element('span', index % labelStep === 0 ? 'x-tick regular-tick' : 'x-tick', cycle.cycle);
+    tick.setAttribute('aria-hidden', 'true');
+    bar.append(tick);
+    bar.addEventListener('click', () => selectCycle(cycle));
+    bars.append(bar);
+  }
+  plot.append(bars);
+
+  for (let start = 0; start < cycles.length;) {
+    const budget = cycles[start].budgetMs;
+    let end = start + 1;
+    while (end < cycles.length && cycles[end].budgetMs === budget) end++;
+    const line = element('span', 'budget-line');
+    line.style.bottom = (100 * budget / scale.top) + '%';
+    line.style.left = (100 * start / cycles.length) + '%';
+    line.style.width = (100 * (end - start) / cycles.length) + '%';
+    plot.append(line);
+    if (start === 0 && end === cycles.length) byId('deadline-label').textContent = 'Deadline (' + formatMs(budget) + ')';
+    start = end;
+  }
+  chart.replaceChildren(plot);
+}
+
+function renderRows(cycles) {
+  const rows = cycles.map((cycle) => {
+    const row = element('tr');
+    const cycleCell = element('td');
+    const button = element('button', 'cycle-select', integer.format(cycle.cycle));
+    button.type = 'button';
+    button.dataset.cycle = cycle.cycle;
+    button.setAttribute('aria-label', 'Inspect cycle ' + cycle.cycle);
+    button.setAttribute('aria-pressed', String(cycle === state.selected));
+    button.addEventListener('click', () => selectCycle(cycle));
+    cycleCell.append(button);
+    const statusCell = element('td');
+    statusCell.append(status(cycle, true));
+    row.append(cycleCell, element('td', '', formatMs(cycle.wakeMs)),
+      element('td', '', formatMs(cycle.runMs)), element('td', '', formatMs(cycle.responseMs)),
+      element('td', '', formatMs(cycle.slackMs, true)), statusCell);
+    return row;
+  });
+  if (!rows.length) {
+    const row = element('tr');
+    const cell = element('td', 'empty-table', 'No matching cycles.');
+    cell.colSpan = 6;
+    row.append(cell);
+    rows.push(row);
+  }
+  rowContainer.replaceChildren(...rows);
+  tableScroller.scrollTop = 0;
+}
+
+function inspectorDescription(cycle) {
+  switch (cycle.cause) {
+    case 'late-start':
+      return ['Late start', 'The deadline was reached before work began.'];
+    case 'long-work':
+      return ['Long execution', 'Execution alone exceeded the full time budget.'];
+    case 'combined':
+      return ['Combined timing', 'Wake delay and execution together exceeded the time budget.'];
+    default:
+      return ['Within budget', 'The cycle finished within its deadline.'];
+  }
+}
+
+function renderInspector() {
+  const content = byId('inspector-content');
+  const cycle = state.selected;
+  if (!cycle) {
+    content.replaceChildren(element('p', 'inspector-empty', 'Select a cycle to see its timing.'));
+    return;
+  }
+
+  const metrics = element('dl', 'cycle-metrics');
+  const measurements = [
+    ['Wake delay', formatMs(cycle.wakeMs)], ['Execution', formatMs(cycle.runMs)],
+    ['Response (total)', formatMs(cycle.responseMs)], ['Slack', formatMs(cycle.slackMs, true)],
+    ['Deadline budget', formatMs(cycle.budgetMs)],
+  ];
+  for (const [label, value] of measurements) {
+    const item = element('div');
+    item.append(element('dt', '', label), element('dd', '', value));
+    metrics.append(item);
+  }
+  const [title, explanation] = inspectorDescription(cycle);
+  const diagnosis = element('div', 'diagnosis');
+  diagnosis.append(element('strong', '', title), element('p', '', explanation));
+  if (state.capture === demoCapture) {
+    const link = element('a', 'link-button', 'Raw demo log (new tab)');
+    link.href = demoUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    diagnosis.append(link, ' · line ' + cycle.line);
+  }
+  content.replaceChildren(element('h3', '', 'Cycle ' + integer.format(cycle.cycle)), status(cycle), metrics, diagnosis);
+}
+
+function revealSelectedRow() {
+  const row = rowContainer.querySelector('[aria-pressed="true"]')?.closest('tr');
+  if (!row) return;
+  const bounds = tableScroller.getBoundingClientRect();
+  const rowBounds = row.getBoundingClientRect();
+  const headerBottom = bounds.top + rowContainer.parentElement.tHead.offsetHeight;
+  if (rowBounds.top < headerBottom) tableScroller.scrollTop -= headerBottom - rowBounds.top;
+  if (rowBounds.bottom > bounds.bottom) tableScroller.scrollTop += rowBounds.bottom - bounds.bottom;
+}
+
+function selectCycle(cycle) {
+  state.selected = cycle;
+  for (const node of document.querySelectorAll('[data-cycle]')) {
+    node.setAttribute('aria-pressed', String(node.dataset.cycle === String(cycle.cycle)));
+  }
+  revealSelectedRow();
+  renderInspector();
+  byId('announcement').textContent = 'Selected cycle ' + cycle.cycle + '. ' + (cycle.late ? 'Missed deadline.' : 'On time.');
+}
+
+function setFilter(missesOnly) {
+  if (state.missesOnly === missesOnly) return;
+  state.missesOnly = missesOnly;
+  state.page = 0;
+  renderView();
+}
+
+function exportCsv() {
+  const header = 'cycle,release_ns,start_ns,finish_ns,deadline_ns,wake_ns,execution_ns,response_ns,slack_ns,status,classification';
+  const records = visibleCycles().map((cycle) => [
+    cycle.cycle, cycle.releaseNs, cycle.startNs, cycle.finishNs, cycle.deadlineNs,
+    cycle.startNs - cycle.releaseNs, cycle.finishNs - cycle.startNs,
+    cycle.finishNs - cycle.releaseNs, cycle.deadlineNs - cycle.finishNs,
+    cycle.late ? 'missed' : 'on-time', cycle.cause,
+  ].join(','));
+  const url = URL.createObjectURL(new Blob([[header, ...records].join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  const download = element('a');
+  download.href = url;
+  download.download = 'deadline-lens-' + state.run.id + (state.missesOnly ? '-misses' : '') + '.csv';
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function readCapture(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const utf16 = (bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff);
+  const encoding = utf16 ? (bytes[0] === 0xff ? 'utf-16le' : 'utf-16be') : 'utf-8';
+  return new TextDecoder(encoding).decode(bytes);
+}
+
+function importError(message) {
+  const notice = byId('import-error');
+  notice.textContent = message;
+  notice.hidden = false;
+}
+
+byId('load-demo').addEventListener('click', () => loadCapture(demoCapture, 'Synthetic demo'));
+byId('open-import').addEventListener('click', () => {
+  importForm.reset();
+  byId('import-error').hidden = true;
+  importDialog.showModal();
+});
+byId('close-import').addEventListener('click', () => importDialog.close());
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) textInput.value = '';
+});
+textInput.addEventListener('input', () => {
+  if (textInput.value.trim()) fileInput.value = '';
+});
+importForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const file = fileInput.files[0];
+  const pasted = textInput.value;
+  const submit = importForm.querySelector('[type=submit]');
+  if (submit.disabled) return;
+  if (!file && !pasted.trim()) {
+    importError('Choose a capture file or paste the log text.');
+    return;
+  }
+  if ((file?.size ?? new Blob([pasted]).size) > maxCaptureBytes) {
+    importError('Choose a capture of 12 MB or less.');
+    return;
+  }
+
+  submit.disabled = true;
+  byId('import-error').hidden = true;
+  try {
+    const raw = file ? await readCapture(file) : pasted;
+    if (!importDialog.open || (file && fileInput.files[0] !== file)) return;
+    const capture = parseLog(raw);
+    if (!capture.runs.length) {
+      const issue = capture.issues[0];
+      importError(issue ? 'Line ' + issue.line + ' — ' + issue.message : 'No DL1 cycle records were found in this capture.');
+      return;
+    }
+    loadCapture(capture, file?.name ?? 'Pasted capture');
+    importDialog.close();
+  } catch {
+    if (importDialog.open) importError('The capture could not be read. Open a text export or paste its contents.');
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+runSelect.addEventListener('change', () => {
+  selectRun(state.capture.runs.find((run) => run.id === runSelect.value));
+});
+byId('all-cycles').addEventListener('click', () => setFilter(false));
+byId('misses-only').addEventListener('click', () => setFilter(true));
+byId('previous-page').addEventListener('click', () => { state.page--; renderView(); });
+byId('next-page').addEventListener('click', () => { state.page++; renderView(); });
+byId('export').addEventListener('click', exportCsv);
+narrow.addEventListener('change', () => {
+  const index = visibleCycles().indexOf(state.selected);
+  state.page = Math.max(0, Math.floor(index / pageSize()));
+  renderView();
+});
+
+loadCapture(demoCapture, 'Synthetic demo');
+
+byId("load-native").addEventListener("click",()=>loadCapture(parseLog("1796527263.455           deadline_lens.286740               cycles*    42  DL1 cycle=1 release_ns=21619660899 start_ns=21620531253 finish_ns=21624409042 deadline_ns=21627660899\n1796527263.480           deadline_lens.286740               cycles     42  DL1 cycle=2 release_ns=21644660899 start_ns=21645324449 finish_ns=21649248679 deadline_ns=21652660899\n1796527263.505           deadline_lens.286740               cycles     42  DL1 cycle=3 release_ns=21669660899 start_ns=21670312628 finish_ns=21674327843 deadline_ns=21677660899\n1796527263.530           deadline_lens.286740               cycles     42  DL1 cycle=4 release_ns=21694660899 start_ns=21695332577 finish_ns=21699361895 deadline_ns=21702660899\n1796527263.555           deadline_lens.286740               cycles     42  DL1 cycle=5 release_ns=21719660899 start_ns=21720443761 finish_ns=21724539734 deadline_ns=21727660899\n1796527263.580           deadline_lens.286740               cycles     42  DL1 cycle=6 release_ns=21744660899 start_ns=21745547135 finish_ns=21749262349 deadline_ns=21752660899\n1796527263.605           deadline_lens.286740               cycles     42  DL1 cycle=7 release_ns=21769660899 start_ns=21770446655 finish_ns=21774255762 deadline_ns=21777660899\n1796527263.639           deadline_lens.286740               cycles     42  DL1 cycle=8 release_ns=21794660899 start_ns=21795472018 finish_ns=21808551647 deadline_ns=21802660899\n1796527263.667           deadline_lens.286740               cycles     42  DL1 cycle=9 release_ns=21819660899 start_ns=21820447553 finish_ns=21836458278 deadline_ns=21827660899\n1796527263.680           deadline_lens.286740               cycles     42  DL1 cycle=10 release_ns=21844660899 start_ns=21845170058 finish_ns=21849213348 deadline_ns=21852660899\n1796527263.705           deadline_lens.286740               cycles     42  DL1 cycle=11 release_ns=21869660899 start_ns=21870338060 finish_ns=21874162206 deadline_ns=21877660899\n1796527263.730           deadline_lens.286740               cycles     42  DL1 cycle=12 release_ns=21894660899 start_ns=21895339302 finish_ns=21899370528 deadline_ns=21902660899\n1796527263.755           deadline_lens.286740               cycles     42  DL1 cycle=13 release_ns=21919660899 start_ns=21920252996 finish_ns=21924471204 deadline_ns=21927660899\n1796527263.780           deadline_lens.286740               cycles     42  DL1 cycle=14 release_ns=21944660899 start_ns=21945451429 finish_ns=21949264200 deadline_ns=21952660899\n1796527263.805           deadline_lens.286740               cycles     42  DL1 cycle=15 release_ns=21969660899 start_ns=21970323365 finish_ns=21974259870 deadline_ns=21977660899\n1796527263.840           deadline_lens.286740               cycles     42  DL1 cycle=16 release_ns=21994660899 start_ns=22005106585 finish_ns=22009243656 deadline_ns=22002660899\n1796527263.863           deadline_lens.286740               cycles     42  DL1 cycle=17 release_ns=22019660899 start_ns=22028628033 finish_ns=22032404135 deadline_ns=22027660899\n1796527263.880           deadline_lens.286740               cycles     42  DL1 cycle=18 release_ns=22044660899 start_ns=22045623688 finish_ns=22049336246 deadline_ns=22052660899\n1796527263.905           deadline_lens.286740               cycles     42  DL1 cycle=19 release_ns=22069660899 start_ns=22070464433 finish_ns=22074238773 deadline_ns=22077660899\n1796527263.930           deadline_lens.286740               cycles     42  DL1 cycle=20 release_ns=22094660899 start_ns=22095425187 finish_ns=22099235382 deadline_ns=22102660899\n1796527263.955           deadline_lens.286740               cycles     42  DL1 cycle=21 release_ns=22119660899 start_ns=22120733838 finish_ns=22124291775 deadline_ns=22127660899\n1796527263.980           deadline_lens.286740               cycles     42  DL1 cycle=22 release_ns=22144660899 start_ns=22145327050 finish_ns=22149268319 deadline_ns=22152660899\n1796527264.005           deadline_lens.286740               cycles     42  DL1 cycle=23 release_ns=22169660899 start_ns=22170188998 finish_ns=22174341290 deadline_ns=22177660899\n1796527264.030           deadline_lens.286740               cycles     42  DL1 cycle=24 release_ns=22194660899 start_ns=22195356651 finish_ns=22199279952 deadline_ns=22202660899\n1796527264.055           deadline_lens.286740               cycles     42  DL1 cycle=25 release_ns=22219660899 start_ns=22220482836 finish_ns=22224268191 deadline_ns=22227660899\n1796527264.080           deadline_lens.286740               cycles     42  DL1 cycle=26 release_ns=22244660899 start_ns=22245255347 finish_ns=22249211946 deadline_ns=22252660899\n1796527264.105           deadline_lens.286740               cycles     42  DL1 cycle=27 release_ns=22269660899 start_ns=22270620900 finish_ns=22274499587 deadline_ns=22277660899\n1796527264.130           deadline_lens.286740               cycles     42  DL1 cycle=28 release_ns=22294660899 start_ns=22295369711 finish_ns=22299388432 deadline_ns=22302660899\n1796527264.155           deadline_lens.286740               cycles     42  DL1 cycle=29 release_ns=22319660899 start_ns=22320388182 finish_ns=22324498447 deadline_ns=22327660899\n1796527264.180           deadline_lens.286740               cycles     42  DL1 cycle=30 release_ns=22344660899 start_ns=22345526222 finish_ns=22349286120 deadline_ns=22352660899\n1796527264.205           deadline_lens.286740               cycles     42  DL1 cycle=31 release_ns=22369660899 start_ns=22370472364 finish_ns=22374354857 deadline_ns=22377660899\n1796527264.239           deadline_lens.286740               cycles     42  DL1 cycle=32 release_ns=22394660899 start_ns=22395347137 finish_ns=22408449967 deadline_ns=22402660899\n1796527264.267           deadline_lens.286740               cycles     42  DL1 cycle=33 release_ns=22419660899 start_ns=22420387230 finish_ns=22436394020 deadline_ns=22427660899\n1796527264.280           deadline_lens.286740               cycles     42  DL1 cycle=34 release_ns=22444660899 start_ns=22445219646 finish_ns=22449305213 deadline_ns=22452660899\n1796527264.305           deadline_lens.286740               cycles     42  DL1 cycle=35 release_ns=22469660899 start_ns=22470293108 finish_ns=22474223749 deadline_ns=22477660899\n1796527264.330           deadline_lens.286740               cycles     42  DL1 cycle=36 release_ns=22494660899 start_ns=22495289316 finish_ns=22499257651 deadline_ns=22502660899\n1796527264.355           deadline_lens.286740               cycles     42  DL1 cycle=37 release_ns=22519660899 start_ns=22520358323 finish_ns=22524274324 deadline_ns=22527660899\n1796527264.380           deadline_lens.286740               cycles     42  DL1 cycle=38 release_ns=22544660899 start_ns=22545606254 finish_ns=22549329449 deadline_ns=22552660899\n1796527264.405           deadline_lens.286740               cycles     42  DL1 cycle=39 release_ns=22569660899 start_ns=22570330557 finish_ns=22574589375 deadline_ns=22577660899\n1796527264.440           deadline_lens.286740               cycles     42  DL1 cycle=40 release_ns=22594660899 start_ns=22605316390 finish_ns=22609325234 deadline_ns=22602660899\n1796527264.463           deadline_lens.286740               cycles     42  DL1 cycle=41 release_ns=22619660899 start_ns=22628303169 finish_ns=22632299429 deadline_ns=22627660899\n1796527264.480           deadline_lens.286740               cycles     42  DL1 cycle=42 release_ns=22644660899 start_ns=22645472066 finish_ns=22649310559 deadline_ns=22652660899\n1796527264.505           deadline_lens.286740               cycles     42  DL1 cycle=43 release_ns=22669660899 start_ns=22670544982 finish_ns=22674356515 deadline_ns=22677660899\n1796527264.530           deadline_lens.286740               cycles     42  DL1 cycle=44 release_ns=22694660899 start_ns=22695366103 finish_ns=22699440493 deadline_ns=22702660899\n1796527264.555           deadline_lens.286740               cycles     42  DL1 cycle=45 release_ns=22719660899 start_ns=22720402741 finish_ns=22724471699 deadline_ns=22727660899\n1796527264.580           deadline_lens.286740               cycles     42  DL1 cycle=46 release_ns=22744660899 start_ns=22745496717 finish_ns=22749444923 deadline_ns=22752660899\n1796527264.605           deadline_lens.286740               cycles     42  DL1 cycle=47 release_ns=22769660899 start_ns=22770332678 finish_ns=22774509566 deadline_ns=22777660899\n1796527264.630           deadline_lens.286740               cycles     42  DL1 cycle=48 release_ns=22794660899 start_ns=22795422479 finish_ns=22799344542 deadline_ns=22802660899\n"),"Saved QNX 8 capture (recorded)"));</script></body>
+</html>
