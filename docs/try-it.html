@@ -255,7 +255,7 @@ dialog .import-error { color: #9d2529; }
 
     <dl class="stats surface" aria-label="Run summary">
       <div><dt>Cycles</dt><dd id="stat-count">–</dd></div>
-      <div><dt>Deadline misses</dt><dd><span id="stat-misses">–</span><small id="stat-rate"></small></dd></div>
+      <div><dt>Deadline misses</dt><dd><span id="stat-misses" aria-hidden="true">–</span><small id="stat-rate" aria-hidden="true"></small><span id="stat-misses-summary" class="sr-only">–</span></dd></div>
       <div><dt>P95 response</dt><dd id="stat-p95">–</dd></div>
       <div><dt>Worst slack</dt><dd id="stat-slack">–</dd></div>
     </dl>
@@ -567,7 +567,11 @@ function renderSummary() {
   const summary = summarize(state.run.cycles);
   byId('stat-count').textContent = integer.format(summary.count);
   byId('stat-misses').textContent = integer.format(summary.misses);
-  byId('stat-rate').textContent = (summary.missRate * 100).toFixed(1) + '%';
+  const rate = (summary.missRate * 100).toFixed(1) + '%';
+  byId('stat-rate').textContent = rate;
+  byId('stat-misses-summary').textContent = integer.format(summary.misses) +
+    (summary.misses === 1 ? ' missed cycle of ' : ' missed cycles of ') +
+    integer.format(summary.count) + ' (' + rate + ')';
   byId('stat-p95').textContent = formatMs(summary.p95ResponseMs);
   byId('stat-slack').textContent = formatMs(summary.worstSlackMs, true);
 

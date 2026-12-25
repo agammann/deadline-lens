@@ -130,3 +130,36 @@ test('comparison rows match the bundled captures in column order', () => {
     assert.ok(html.includes(cells.map(ms => `<td>${ms} ms</td>`).join('')));
   }
 });
+
+test('both dashboards expose distinct count and percentage as one accessible summary', () => {
+  const { runInNewContext } = require('node:vm');
+  const variants = [
+    [readFileSync(join(__dirname, '../index.html'), 'utf8'), readFileSync(join(__dirname, '../dashboard.js'), 'utf8')],
+    [readFileSync(join(__dirname, '../docs/try-it.html'), 'utf8'), readFileSync(join(__dirname, '../docs/try-it.html'), 'utf8')],
+  ];
+  for (const [html, source] of variants) {
+    assert.match(html, /id="stat-misses" aria-hidden="true"/);
+    assert.match(html, /id="stat-rate" aria-hidden="true"/);
+    assert.match(html, /id="stat-misses-summary" class="sr-only"/);
+    const render = source.slice(source.indexOf('function renderSummary()'), source.indexOf('function renderView()'));
+    for (const [log, expected, count, rate] of [
+      [sampleLog, '8 missed cycles of 48 (16.7%)', '8', '16.7%'],
+      [record(1, 10, 11, 15, 14), '1 missed cycle of 1 (100.0%)', '1', '100.0%'],
+      [record(1, 10, 11, 12, 14), '0 missed cycles of 1 (0.0%)', '0', '0.0%'],
+    ]) {
+      const elements = new Map();
+      const run = parseLog(log).runs[0];
+      runInNewContext(render + '\nrenderSummary();', {
+        state: { run, capture: { issues: [] } },
+        summarize, integer: new Intl.NumberFormat('en-US'), formatMs: String,
+        byId: id => {
+          if (!elements.has(id)) elements.set(id, { replaceChildren() {} });
+          return elements.get(id);
+        },
+      });
+      assert.equal(elements.get('stat-misses-summary').textContent, expected);
+      assert.equal(elements.get('stat-misses').textContent, count);
+      assert.equal(elements.get('stat-rate').textContent, rate);
+    }
+  }
+});

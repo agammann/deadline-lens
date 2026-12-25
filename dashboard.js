@@ -81,7 +81,11 @@ function renderSummary() {
   const summary = summarize(state.run.cycles);
   byId('stat-count').textContent = integer.format(summary.count);
   byId('stat-misses').textContent = integer.format(summary.misses);
-  byId('stat-rate').textContent = (summary.missRate * 100).toFixed(1) + '%';
+  const rate = (summary.missRate * 100).toFixed(1) + '%';
+  byId('stat-rate').textContent = rate;
+  byId('stat-misses-summary').textContent = integer.format(summary.misses) +
+    (summary.misses === 1 ? ' missed cycle of ' : ' missed cycles of ') +
+    integer.format(summary.count) + ' (' + rate + ')';
   byId('stat-p95').textContent = formatMs(summary.p95ResponseMs);
   byId('stat-slack').textContent = formatMs(summary.worstSlackMs, true);
 
