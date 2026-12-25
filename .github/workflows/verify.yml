@@ -1,0 +1,37 @@
+name: Verify Deadline Lens
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test capture analysis
+        run: node --test
+      - name: Check self-contained gallery preview
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { Script } from 'node:vm';
+          const html = readFileSync('docs/try-it.html', 'utf8');
+          assert.match(html, /id="load-native"/);
+          assert.match(html, /id="load-demo"/);
+          assert.match(html, /id="stat-misses"/);
+          assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=/i);
+          assert.doesNotMatch(html, /<link\b[^>]*\brel="stylesheet"[^>]*\bhref=/i);
+          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+          assert.ok(scripts.length);
+          for (const [, source] of scripts) new Script(source);
+          JS
