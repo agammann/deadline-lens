@@ -28,6 +28,13 @@
       </div>
     </section>
 
+    <details class="capture-notes surface" open>
+      <summary>How to read this chart (beginner guide)</summary>
+      <p>A cycle is one scheduled unit of work. Its release time is when work becomes due to start; wake delay is time from release to actual start, and execution is time from start to finish. Response time adds those two intervals.</p>
+      <p>One millisecond (ms) is 1/1,000 of a second or 1,000,000 nanoseconds (ns). The dashed deadline marks the time by which a cycle must finish; a finish after it is a miss. Negative slack means a late finish, while zero means exactly on time.</p>
+      <p>P95 response is the 95th percentile of the run: most cycles finish within that response time. Compare miss counts and worst slack as well: even one late cycle can matter.</p>
+    </details>
+
     <details class="capture-notes surface">
       <summary>Compare the synthetic demo and saved QNX capture</summary>
       <p>Both bundled runs missed 8 of 48 deadlines with an 8 ms budget. The demo uses simulated timings. The native probe ran in an x86-64 QEMU guest.</p>
