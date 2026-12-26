@@ -63,7 +63,11 @@
       const prefix = slogPattern.exec(clean)?.groups;
       const payload = prefix?.payload ?? clean;
       if (!/^DL1(?:[ \t]|$)/.test(payload)) {
-        ignoredLineCount++;
+        if (/\bDL1[ \t]+cycle=/.test(clean)) {
+          issues.push({ line, message: 'DL1 record skipped due to an unsupported prefix. Check the slog2info format or paste the raw record.' });
+        } else {
+          ignoredLineCount++;
+        }
         continue;
       }
 

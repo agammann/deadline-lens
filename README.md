@@ -6,6 +6,10 @@ The [44-second Windows demo](https://www.youtube.com/watch?v=hBDFp7wloaE) shows 
 
 ## Run the dashboard
 
+**[Open Deadline Lens in your browser](https://project-demos.alx21.chatgpt.site/deadline-lens/)**. Load the recorded QNX capture and select **Misses only** to see the eight late cycles.
+
+![Deadline Lens shows 8 misses among 48 recorded cycles and separates wake delay from execution time.](docs/missed-cycles.jpg)
+
 [Download the source ZIP](https://github.com/agammann/deadline-lens/archive/refs/heads/main.zip) and extract the whole folder so the scripts, styles and samples stay together. If you already have a checkout, use it directly.
 
 1. Open `index.html` in a current browser on Windows. The dashboard runs locally without a server or packages.
@@ -13,6 +17,15 @@ The [44-second Windows demo](https://www.youtube.com/watch?v=hBDFp7wloaE) shows 
 3. Select **Misses only** and inspect a cycle. **Export CSV** saves the selected run with the current filter applied.
 
 For your own capture, open **Import capture** and choose a text file or paste `slog2info` output. The capture needs `DL1` events from the probe or from an application instrumented with the same payload. Captures with multiple process or buffer streams can be inspected one run at a time.
+
+### Supported input formats
+
+Use one record per line, with spaces or tabs between fields. The dashboard accepts either of these formats.
+
+- A raw `DL1` payload in the field order shown [below](#capture-from-qnx-80).
+- A `slog2info` line such as `1764950400.029 deadline-lens.104 cycles* 42` followed by the payload. The timestamp can also look like `Dec  5 12:00:00.029`. After the timestamp, use `set.PID`, the buffer name (optional trailing `*`), one or two numeric columns and an optional severity (`0`–`7` or a name such as `SLOG2_WARNING`).
+
+If an unsupported prefix precedes `DL1 cycle=`, the dashboard skips that line and shows its line number in **Capture notes**. Valid records still contribute to the metrics and CSV. If no records load, the import dialog shows the first issue.
 
 ## Read the timings
 

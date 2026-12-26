@@ -95,10 +95,12 @@ function renderSummary() {
     messages.push((issues.length - messages.length) + ' additional line issues.');
   }
   if (state.run.missingCycles) {
-    messages.unshift(integer.format(state.run.missingCycles) + ' cycle IDs are absent between cycle 1 and the last observed cycle. Only observed cycles are included in the metrics.');
+    const missing = state.run.missingCycles;
+    messages.unshift(integer.format(missing) + (missing === 1 ? ' cycle ID is' : ' cycle IDs are') +
+      ' absent between cycle 1 and the last observed cycle. Only observed cycles are included in the metrics.');
   }
   byId('capture-notes').hidden = messages.length === 0;
-  byId('capture-notes').open = false;
+  byId('capture-notes').open = issues.length > 0;
   byId('capture-summary').textContent = 'Capture notes (' + (issues.length + Number(state.run.missingCycles > 0)) + ')';
   byId('capture-messages').replaceChildren(...messages.map((message) => element('li', '', message)));
 }

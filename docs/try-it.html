@@ -385,7 +385,11 @@ dialog .import-error { color: #9d2529; }
       const prefix = slogPattern.exec(clean)?.groups;
       const payload = prefix?.payload ?? clean;
       if (!/^DL1(?:[ \t]|$)/.test(payload)) {
-        ignoredLineCount++;
+        if (/\bDL1[ \t]+cycle=/.test(clean)) {
+          issues.push({ line, message: 'DL1 record skipped due to an unsupported prefix. Check the slog2info format or paste the raw record.' });
+        } else {
+          ignoredLineCount++;
+        }
         continue;
       }
 
@@ -581,10 +585,12 @@ function renderSummary() {
     messages.push((issues.length - messages.length) + ' additional line issues.');
   }
   if (state.run.missingCycles) {
-    messages.unshift(integer.format(state.run.missingCycles) + ' cycle IDs are absent between cycle 1 and the last observed cycle. Only observed cycles are included in the metrics.');
+    const missing = state.run.missingCycles;
+    messages.unshift(integer.format(missing) + (missing === 1 ? ' cycle ID is' : ' cycle IDs are') +
+      ' absent between cycle 1 and the last observed cycle. Only observed cycles are included in the metrics.');
   }
   byId('capture-notes').hidden = messages.length === 0;
-  byId('capture-notes').open = false;
+  byId('capture-notes').open = issues.length > 0;
   byId('capture-summary').textContent = 'Capture notes (' + (issues.length + Number(state.run.missingCycles > 0)) + ')';
   byId('capture-messages').replaceChildren(...messages.map((message) => element('li', '', message)));
 }

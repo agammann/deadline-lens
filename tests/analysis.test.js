@@ -70,6 +70,22 @@ test('accepts documented slog2info prefixes with starred buffer, colors and opti
   assert.deepEqual(result.runs[0].cycles.map((cycle) => cycle.cycle), [1, 2, 3]);
 });
 
+test('warns about an unsupported prefix without importing the record or flagging prose', () => {
+  const result = parseLog([
+    prefixed(record(1, 10, 11, 12, 14)),
+    'logger mentions DL1 in passing',
+    'otherDL1 cycle=2',
+    '[worker] ' + record(2, 20, 21, 27, 24),
+    prefixed(record(3, 30, 31, 36, 34)),
+  ].join('\r\n'));
+  assert.deepEqual(result.issues.map(issue => issue.line), [4]);
+  assert.match(result.issues[0].message, /DL1 record skipped.*unsupported prefix/i);
+  assert.equal(result.ignoredLineCount, 2);
+  assert.equal(result.runs.length, 1);
+  assert.deepEqual(result.runs[0].cycles.map(cycle => cycle.cycle), [1, 3]);
+  assert.equal(result.runs[0].missingCycles, 1);
+});
+
 test('groups interleaved PIDs and buffers and starts a new run when a cycle counter resets', () => {
   const result = parseLog([
     prefixed(record(4, 10, 11, 12, 14), '1200', 'cycles*'),
