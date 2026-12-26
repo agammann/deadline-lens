@@ -160,6 +160,11 @@ dialog .import-error { color: #9d2529; }
   .stats dd { font-size: 1.45rem; }
   .stats small { font-size: .61em; }
 }
+@media (max-width: 600px) {
+  .intro-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .intro-actions .button { padding-inline: 8px; white-space: normal; }
+  #load-native { grid-column: 1 / -1; }
+}
 @media (max-width: 520px) {
   .shell { width: calc(100% - 32px); }
   .masthead-inner { min-height: 52px; }
@@ -168,7 +173,6 @@ dialog .import-error { color: #9d2529; }
   .brand-icon::before { width: 23px; height: 16px; }
   .platform { font-size: .59rem; }
   .platform span { margin-inline: 3px; }
-  .intro-actions { display: grid; width: 100%; grid-template-columns: 1fr 1fr; }
   .button { padding-inline: 12px; }
   .source { align-items: flex-start; gap: 8px; padding-inline: 11px; }
   .source-main { flex-direction: column; align-items: flex-start; gap: 0; }
